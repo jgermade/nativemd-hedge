@@ -29,6 +29,10 @@ target_link_libraries(s1-oracle PRIVATE sonic1 nmd_harness)
 if(TARGET nmd_sdl)
     add_executable(s1-play src/play_main.c)
     target_link_libraries(s1-play PRIVATE sonic1 nmd_sdl)
+    if(EMSCRIPTEN)                              # for the page (web/build.sh)
+        include(../web/web.cmake)
+        web_player(s1-play sonic1)
+    endif()
 endif()
 
 # The nativemd tools the scripts use.
