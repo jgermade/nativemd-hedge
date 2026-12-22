@@ -369,10 +369,12 @@ void abi_BuildSprites(void)
             moveq(D(1), 0);
             uint16_t x = lo_w(M68K.d[3]), y = lo_w(M68K.d[2]);
             wraps = id == 0x7C;
-            int before = lo_b(M68K.d[5]);
+            int before = lo_b(M68K.d[5]), n;
             if (s2_see_shield && id == 0x38) {          /* MOD(shield): both its parts, no blink */
-                int n = s2_shield_sprites(A[0], x, y, &A[2], lo_b(M68K.d[5]));
+                n = s2_shield_sprites(A[0], x, y, &A[2], lo_b(M68K.d[5]));
                 M68K.d[5] = (M68K.d[5] & ~0xFFu) | (uint32_t)n;
+            } else if (n = before, s2_sonic_sprites_draw(A[0], lo_b(M68K.d[4]), x, y, &A[2], &n, wide, in_sides, false)) {
+                M68K.d[5] = (M68K.d[5] & ~0xFFu) | (uint32_t)n;     /* MOD(sonic-sprites) */
             } else if (btst(M68K.d[4], 5) || frame_pieces(m68k_rd8(A[0] + o_mapping_frame)))
                 abi_DrawSprite();
             wraps = in_sides = false;

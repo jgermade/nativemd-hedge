@@ -10,7 +10,7 @@ add_subdirectory(${NATIVEMD_DIR} nativemd EXCLUDE_FROM_ALL)
 
 # The decompiled game (s2disasm REV01): one file per area of the disassembly, plus the
 # routine table. The 68000 helpers (ccr.h, ops.h) are shared with Sonic 1 (common/).
-add_library(sonic2 STATIC ../common/math.c ../common/z80boot.c ../common/decomp.c ../common/plc.c ../common/obj.c ../common/collide.c
+add_library(sonic2 STATIC ../common/math.c ../common/z80boot.c ../common/decomp.c ../common/plc.c ../common/obj.c ../common/collide.c ../common/definitive.c
             src/collision.c src/probes.c src/sonic.c src/mainloop.c src/routines.c src/vint.c src/boot.c src/sega.c
             src/sound.c src/title.c src/menu.c src/level.c src/objects.c src/sprites.c src/scroll.c src/events.c
             src/bgscroll.c src/objman.c src/rings.c src/players.c
@@ -48,7 +48,7 @@ add_library(sonic2 STATIC ../common/math.c ../common/z80boot.c ../common/decomp.
             src/endgame.c
             src/ssmode.c src/sstrack.c
             src/continuescreen.c src/vsresults.c src/menus.c
-            src/sounddriver.c src/z80prog.c src/smps.c src/mods.c src/seethrough.c)
+            src/sounddriver.c src/z80prog.c src/smps.c src/mods.c src/seethrough.c src/sonic_sprites.c)
 target_include_directories(sonic2 PUBLIC src ${CMAKE_CURRENT_SOURCE_DIR}/../common)
 target_link_libraries(sonic2 PUBLIC nativemd)
 target_compile_options(sonic2 PRIVATE -Wall -Wextra -Wconversion -Wno-sign-conversion -Werror)

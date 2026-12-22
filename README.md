@@ -61,13 +61,15 @@ waterfalls). All of them can also be changed while playing, in the menu (Esc). P
 (`s1-play`) starts with the shield's smooth shine, the waterfalls' falling drops,
 the lower input latency and the bug fixes on; the verification tools start with every mod off.
 
-`--mod sonic-sprites-file=PATH` takes Sonic's sprites from your own copy of the hack *Sonic 1
-Definitive*, by Inferno; it is not included.
+**Both games**: `--mod sonic-sprites-file=PATH` takes Sonic's sprites from your own copy of the hack *Sonic 1
+Definitive*, by Inferno; it is not included. In Sonic 2, lying down, the corkscrew's tumble, hanging by the
+hands and Super Sonic keep the game's own; checked by `sonic2/scripts/sonic_sprites.sh`.
 
 ## In a browser
 
 `web/build.sh VERSION` makes the page, with both games as WebAssembly, in `work/web/site` (it needs
 [Emscripten](https://emscripten.org)); serve it with any web server (`python3 -m http.server -d work/web/site`).
+The page also takes the ROM of *Sonic 1 Definitive*, for the mod of Sonic's sprites in both games.
 `web/check.sh` runs both games as WebAssembly in node and compares them with the native build: every bus
 access, the final state and the sound.
 

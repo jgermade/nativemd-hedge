@@ -70,4 +70,5 @@ void abi_ProcessDMAQueue(void)
     } while (!f_eq());
     mv16(VDP_Command_Buffer, 0);
     mv32(VDP_Command_Buffer_Slot, VDP_Command_Buffer);
+    s2_sonic_sprites_dma();                             /* MOD(sonic-sprites) */
 }

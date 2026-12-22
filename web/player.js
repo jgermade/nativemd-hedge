@@ -7,11 +7,14 @@ const GAMES = {
   sonic2: { name: 'Sonic the Hedgehog 2', size: 1048576, args: ['--windowed'],
             sha256: '193bc4064ce0daf27ea9e908ed246d87ec576cc294833badebb590b6ad8e8f6b' },
 };
+// Not a game: the image the mod "Sonic's sprites" reads, in either of them
+const DEFINITIVE = 'definitive';
+const DEFINITIVE_SHA256 = 'b79b1e1f5afe10116def2e0f931f9555c04dc578c8cdc3acc703275ce401cc41';
 const $ = (selector, from = document) => from.querySelector(selector);
 const card = (game) => $(`[data-game=${game}]`);
 const say = (text) => { $('#message').textContent = text; };
 
-// ---- The ROMs kept: one store, a ROM for each game
+// ---- The ROMs kept: one store, a ROM for each game and the mod's image
 const roms = new Promise((resolve, reject) => {
   const open = indexedDB.open('nativemd-hedge-roms', 1);
   open.onupgradeneeded = () => open.result.createObjectStore('roms');
@@ -39,6 +42,24 @@ async function show(game) {
   $('.forget', card(game)).hidden = !has;
 }
 
+async function showDefinitive() {
+  const has = Boolean(await romOf(DEFINITIVE));
+  $('.rom', card(DEFINITIVE)).textContent = has
+    ? 'Ready: Sonic has its sprites in both games. To change it while playing: Esc, Mods, Sonic\u2019s sprites.'
+    : 'Optional. With your own copy of this hack by Inferno, Sonic has its sprites in both games.';
+  $('.choose', card(DEFINITIVE)).hidden = has;
+  $('.forget', card(DEFINITIVE)).hidden = !has;
+}
+// The mod starts on in the first play after its image is chosen, whatever the options saved before
+const fresh = (game) => `definitive-new-${game}`;
+
+async function keep(name, data) {
+  session[name] = data;
+  await store('readwrite', (s) => s.put(data, name)).catch(() =>
+    say('This browser does not keep files for this page: the file is only for this visit.'));
+  navigator.storage?.persist?.();
+}
+
 async function take(file, wanted) {
   say('');
   // 4 MB: the largest a cartridge had; no need to read more
@@ -46,15 +67,23 @@ async function take(file, wanted) {
   const digest = new Uint8Array(await crypto.subtle.digest('SHA-256', rom));
   const hex = Array.from(digest, (b) => b.toString(16).padStart(2, '0')).join('');
   const game = Object.keys(GAMES).find((g) => GAMES[g].sha256 === hex);
+  if (hex === DEFINITIVE_SHA256) {
+    await keep(DEFINITIVE, rom);
+    for (const g of Object.keys(GAMES)) localStorage.setItem(fresh(g), '1');
+    if (wanted && wanted !== DEFINITIVE) say('That is Sonic 1 Definitive: its sprites are ready, for both games.');
+    await showDefinitive();
+    return;
+  }
+  if (!game && wanted === DEFINITIVE) {
+    say(`${file.name} is not the image of Sonic 1 Definitive this needs: the 2021 Sonic Hacking Contest's, unmodified.`);
+    return;
+  }
   if (!game) {
     const which = wanted ? GAMES[wanted].name : 'either game';
     say(`${file.name} is not the ROM of ${which} this needs: revision 01, unmodified, a plain .bin or .md file.`);
     return;
   }
-  session[game] = rom;
-  await store('readwrite', (s) => s.put(rom, game)).catch(() =>
-    say('This browser does not keep files for this page: the ROM is only for this visit.'));
-  navigator.storage?.persist?.();
+  await keep(game, rom);
   if (wanted && game !== wanted) say(`That is the ROM of ${GAMES[game].name}: it is ready to play.`);
   await show(game);
   $('.play', card(game)).focus();
@@ -75,7 +104,7 @@ async function play(game) {
   const button = $('.play', card(game));
   document.querySelectorAll('button').forEach((b) => { b.disabled = true; });
   button.textContent = 'Loading…';
-  const rom = new Uint8Array(await romOf(game));
+  const rom = new Uint8Array(await romOf(game)), definitive = await romOf(DEFINITIVE);
   const canvas = $('#canvas'), log = [];
   const failed = (why) => {
     // the game's own last words say more than an abort's
@@ -105,8 +134,20 @@ async function play(game) {
   // The game reads its ROM before it first gives the page control back; its folder, which is
   // kept, goes on without it.
   FS.writeFile(path, rom);
-  const running = module.callMain([path, '--native', ...GAMES[game].args]);
+  const args = [path, '--native', ...GAMES[game].args], image = '/definitive.bin';
+  if (definitive) {
+    FS.writeFile(image, new Uint8Array(definitive));
+    args.push('--mod', `sonic-sprites-file=${image}`);
+    const options = `${folder}/${game}.options`;
+    if (localStorage.getItem(fresh(game)) && FS.analyzePath(options).exists) {
+      const lines = FS.readFile(options, { encoding: 'utf8' }).split('\n');
+      FS.writeFile(options, lines.filter((line) => !line.startsWith('option.sonic-sprites=')).join('\n'));
+    }
+    localStorage.removeItem(fresh(game));
+  }
+  const running = module.callMain(args);
   FS.unlink(path);
+  if (definitive) FS.unlink(image);
   await running;
 }
 
@@ -130,6 +171,13 @@ for (const game of Object.keys(GAMES)) {
   });
   show(game);
 }
+$('.choose', card(DEFINITIVE)).addEventListener('click', () => { wanted = DEFINITIVE; $('#file').click(); });
+$('.forget', card(DEFINITIVE)).addEventListener('click', async () => {
+  delete session[DEFINITIVE];
+  await store('readwrite', (s) => s.delete(DEFINITIVE)).catch(() => {});
+  showDefinitive();
+});
+showDefinitive();
 document.addEventListener('dragover', (e) => e.preventDefault());
 document.addEventListener('drop', (e) => {
   e.preventDefault();

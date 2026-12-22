@@ -1236,7 +1236,12 @@ static void sonic_note_update(void)
 {
     snprintf(sonic_note, sizeof sonic_note, "%s",
              s1_sonic_sprites_loaded() ? "Definitive: its image (SHC 2021)" :
-             "No art loaded: make up fetches it (needs GitHub access: gh, GITHUB_TOKEN or git's)");
+#ifdef __EMSCRIPTEN__
+             "No art loaded: choose the hack's ROM on the page"
+#else
+             "No art loaded: make up fetches it (needs GitHub access: gh, GITHUB_TOKEN or git's)"
+#endif
+             );
 }
 static bool sonic_available(int v) { return v == 0 || ((v == 1 || v == 2) && s1_sonic_sprites_loaded()); }
 static int get_sonic(void) { sonic_note_update(); return s1_sonic_sprites; }

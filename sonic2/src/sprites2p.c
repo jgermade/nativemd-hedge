@@ -238,6 +238,12 @@ static void draw_object(const screen *s)                /* a0's */
         move_b(D(0), m68k_rd8(A[0] + o_width_pixels));
         if (!x_on_screen(A[1]) || !y_on_screen(A[1], o_y_radius, s->top)) return;
     }
+    int n = lo_b(M68K.d[5]);                            /* MOD(sonic-sprites) */
+    if (s2_sonic_sprites_draw(A[0], lo_b(M68K.d[4]), lo_w(M68K.d[3]), lo_w(M68K.d[2]), &A[2], &n, wide, in_sides, true)) {
+        M68K.d[5] = (M68K.d[5] & ~0xFFu) | (uint32_t)n;
+        ori_m8(A[0] + o_render_flags, 0x80);
+        return;
+    }
     A[1] = m68k_rd32(A[0] + o_mappings);
     moveq(D(1), 0);
     bool draw = btst(M68K.d[4], 5);                     /* static mappings: one piece */
