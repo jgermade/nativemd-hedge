@@ -16,7 +16,7 @@ Usage: collision_edges.py ROUTINE BASE.nmds OUTDIR COUNT SEED
 import os, random, struct, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'sonic1', 'scripts'))
-from edge_states import load, save, poke, set_reg   # noqa: E402
+from edge_states import bytearray, load, save, poke, set_reg   # noqa: E402
 
 CHUNKS, LAYOUT = 0x0000, 0x8000          # Chunk_Table (chunk * $80), Level_Layout ($100 a row)
 PRIMARY, SECONDARY = 0xD600, 0xD900      # the collision indexes, $300 bytes each

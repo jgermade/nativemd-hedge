@@ -75,7 +75,7 @@ access, the final state and the sound.
 
 ```sh
 sonic1/scripts/check.sh     # about 45 minutes on 4 cores
-sonic2/scripts/check.sh     # about an hour, and some 30 GB of disk while it runs
+sonic2/scripts/check.sh     # about an hour, and up to 40 GB of disk while it runs
 ```
 
 On a Mac they need GNU tools first in the PATH (`brew install coreutils gnu-sed grep`), and numpy for the sound.
