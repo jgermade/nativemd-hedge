@@ -1,0 +1,52 @@
+# Instructions of routines with C that no game state can reach, with the reason.
+# coverage_report.py lists them apart instead of as uncovered.
+01B838 HurtSonic: FixBugs = 0 sound check needs the object to be spikes and harpoon at once
+00E294 Spring_LR: routine reset when it reads 2 after SolidObject; nothing sets 2 there
+00E32C Spring_Down: same reset as Spring_LR
+00E4CA Newt_Action_Drop: tests frame 1 but is only entered with frame >= 4 (UnusedOptimization = 0 code)
+013AB6 Sonic_Roll: speed 0 forced to $200, but a roll needs |speed| >= $80 and nothing in between changes it
+013990 Sonic_AirDrag: rightward reset on a borrow, but d0 - (d0 >> 5) never borrows for d0 >= 0
+# Not unreachable, but outside what a routine suite can run: code behind a wait point
+# (wait_until). The hybrid full runs check it (with and without C, same engine timing).
+0013B6 PauseGame: the pause loop (WaitForVBlank waits): checked by the ghz-pause hybrid run, not by the suite
+0013BC PauseGame: the pause loop (WaitForVBlank waits): checked by the ghz-pause hybrid run, not by the suite
+0013C2 PauseGame: the pause loop (WaitForVBlank waits): checked by the ghz-pause hybrid run, not by the suite
+0013C8 PauseGame: the pause loop (WaitForVBlank waits): checked by the ghz-pause hybrid run, not by the suite
+0013CC PauseGame: the pause loop (WaitForVBlank waits): checked by the ghz-pause hybrid run, not by the suite
+0013D0 PauseGame: the pause loop (WaitForVBlank waits): checked by the ghz-pause hybrid run, not by the suite
+0013D2 PauseGame: the pause loop (WaitForVBlank waits): checked by the ghz-pause hybrid run, not by the suite
+0013D8 PauseGame: the pause loop (WaitForVBlank waits): checked by the ghz-pause hybrid run, not by the suite
+0013DA PauseGame: the pause loop (WaitForVBlank waits): checked by the ghz-pause hybrid run, not by the suite
+0013E0 PauseGame: the pause loop (WaitForVBlank waits): checked by the ghz-pause hybrid run, not by the suite
+0013E2 PauseGame: the pause loop (WaitForVBlank waits): checked by the ghz-pause hybrid run, not by the suite
+0013E4 PauseGame: the pause loop (WaitForVBlank waits): checked by the ghz-pause hybrid run, not by the suite
+0013EA PauseGame: the pause loop (WaitForVBlank waits): checked by the ghz-pause hybrid run, not by the suite
+0013EC PauseGame: the pause loop (WaitForVBlank waits): checked by the ghz-pause hybrid run, not by the suite
+0013F2 PauseGame: the pause loop (WaitForVBlank waits): checked by the ghz-pause hybrid run, not by the suite
+0013F4 PauseGame: the pause loop (WaitForVBlank waits): checked by the ghz-pause hybrid run, not by the suite
+0013FA PauseGame: the pause loop (WaitForVBlank waits): checked by the ghz-pause hybrid run, not by the suite
+0013FC PauseGame: the pause loop (WaitForVBlank waits): checked by the ghz-pause hybrid run, not by the suite
+00140A PauseGame: the pause loop (WaitForVBlank waits): checked by the ghz-pause hybrid run, not by the suite
+001410 PauseGame: the pause loop (WaitForVBlank waits): checked by the ghz-pause hybrid run, not by the suite
+001416 PauseGame: the pause loop (WaitForVBlank waits): checked by the ghz-pause hybrid run, not by the suite
+# The sound driver
+071B6E UpdateMusic: the retry while the Z80's DAC driver reports busy (zDAC_Status bit 7): a wait on the Z80, which a routine suite does not run; the hybrid runs check it
+071B76 UpdateMusic: the retry while the Z80's DAC driver reports busy (zDAC_Status bit 7): a wait on the Z80, which a routine suite does not run; the hybrid runs check it
+071B78 UpdateMusic: the retry while the Z80's DAC driver reports busy (zDAC_Status bit 7): a wait on the Z80, which a routine suite does not run; the hybrid runs check it
+071B7A UpdateMusic: the retry while the Z80's DAC driver reports busy (zDAC_Status bit 7): a wait on the Z80, which a routine suite does not run; the hybrid runs check it
+071B7C UpdateMusic: the retry while the Z80's DAC driver reports busy (zDAC_Status bit 7): a wait on the Z80, which a routine suite does not run; the hybrid runs check it
+071B7E UpdateMusic: the retry while the Z80's DAC driver reports busy (zDAC_Status bit 7): a wait on the Z80, which a routine suite does not run; the hybrid runs check it
+071B80 UpdateMusic: the retry while the Z80's DAC driver reports busy (zDAC_Status bit 7): a wait on the Z80, which a routine suite does not run; the hybrid runs check it
+071C40 UpdateMusic: the special SFX PSG track; the only special sound ($D0) has no PSG track
+07235A Sound_PlaySpecial: a special SFX PSG track; the only special sound ($D0) has none
+072360 Sound_PlaySpecial: a special SFX PSG track; the only special sound ($D0) has none
+016FDA Tele_NextDirection: d1 = (dy << 16) / (sign(dy) * $1000) is never negative (on overflow its low word is 0)
+01700C Tele_NextDirection_X: the same for d0
+01C352 SonicSpecial: SonicSS_JumpHeight_Unused after its leading rts (UnusedOptimization = 0 dead code)
+01C356 SonicSpecial: SonicSS_JumpHeight_Unused after its leading rts (UnusedOptimization = 0 dead code)
+01C35A SonicSpecial: SonicSS_JumpHeight_Unused after its leading rts (UnusedOptimization = 0 dead code)
+01C35C SonicSpecial: SonicSS_JumpHeight_Unused after its leading rts (UnusedOptimization = 0 dead code)
+01C360 SonicSpecial: SonicSS_JumpHeight_Unused after its leading rts (UnusedOptimization = 0 dead code)
+01C364 SonicSpecial: SonicSS_JumpHeight_Unused after its leading rts (UnusedOptimization = 0 dead code)
+01C366 SonicSpecial: SonicSS_JumpHeight_Unused after its leading rts (UnusedOptimization = 0 dead code)
+01C36A SonicSpecial: SonicSS_JumpHeight_Unused after its leading rts (UnusedOptimization = 0 dead code)

@@ -1,0 +1,3 @@
+[submodule "nativemd"]
+	path = nativemd
+	url = https://github.com/jgermade/nativemd

@@ -1,0 +1,15 @@
+work/
+build/
+*.nmds
+*.trace
+# ROM images are never committed
+*.bin
+*.gen
+*.smd
+__pycache__/
+sonic1/scripts/.check-run.sh
+.run-check.sh
+.tmp/
+.DS_Store
+*.nmsv
+*.options

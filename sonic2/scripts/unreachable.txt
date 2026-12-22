@@ -1,0 +1,42 @@
+01A95C Sonic_JumpPeakDecelerate: x_vel - x_vel/32 never borrows for a positive x_vel
+01CBBE Sonic_ResetOnFloor: Tails_ResetOnFloor_Part2's Hang2 check; Sonic_ResetOnFloor set the anim to Walk before
+01AA30 Sonic_Roll: rolling needs |inertia| >= $80, so inertia is never 0 here
+01AD42 Obj01_MdNormal (Sonic_ChargingSpindash): counter - counter/32 never borrows
+01C542 Tails_JumpPeakDecelerate: x_vel - x_vel/32 never borrows for a positive x_vel
+01C616 Tails_Roll: rolling needs |inertia| >= $80, so inertia is never 0 here
+01C7F2 Obj02_MdNormal (Tails_ChargingSpindash): counter - counter/32 never borrows
+01CF72 Tails_Animate_Part2 (TAnim_Roll): no script in Tails' or Obj05's tables starts with $FE
+01CF76 Tails_Animate_Part2 (TAnim_Roll): no script in Tails' or Obj05's tables starts with $FE
+01CF78 Tails_Animate_Part2 (TAnim_Roll): no script in Tails' or Obj05's tables starts with $FE
+01CF7A Tails_Animate_Part2 (TAnim_Roll): no script in Tails' or Obj05's tables starts with $FE
+01CF80 Tails_Animate_Part2 (TAnim_Roll): no script in Tails' or Obj05's tables starts with $FE
+01CF84 Tails_Animate_Part2 (TAnim_Roll): no script in Tails' or Obj05's tables starts with $FE
+01CF86 Tails_Animate_Part2 (TAnim_Roll): no script in Tails' or Obj05's tables starts with $FE
+01CF8C Tails_Animate_Part2 (TAnim_Roll): no script in Tails' or Obj05's tables starts with $FE
+01CF8E Tails_Animate_Part2 (TAnim_Roll): no script in Tails' or Obj05's tables starts with $FE
+01CF92 Tails_Animate_Part2 (TAnim_Roll): no script in Tails' or Obj05's tables starts with $FE
+01CF94 Tails_Animate_Part2 (TAnim_Roll): no script in Tails' or Obj05's tables starts with $FE
+01CF96 Tails_Animate_Part2 (TAnim_Roll): no script in Tails' or Obj05's tables starts with $FE
+01CF98 Tails_Animate_Part2 (TAnim_Roll): no script in Tails' or Obj05's tables starts with $FE
+01CF9C Tails_Animate_Part2 (TAnim_Roll): no script in Tails' or Obj05's tables starts with $FE
+01CFA0 Tails_Animate_Part2 (TAnim_Roll): no script in Tails' or Obj05's tables starts with $FE
+01CFA4 Tails_Animate_Part2 (TAnim_Roll): no script in Tails' or Obj05's tables starts with $FE
+01CFAA Tails_Animate_Part2 (TAnim_Roll): no script in Tails' or Obj05's tables starts with $FE
+01CFAE Tails_Animate_Part2 (TAnim_Roll): no script in Tails' or Obj05's tables starts with $FE
+03FA48 TouchResponse (BossSpecificCollision): BossCollision_Index is data, the jump table
+03FA4A TouchResponse (BossSpecificCollision): BossCollision_Index is data, the jump table
+03FA4C TouchResponse (BossSpecificCollision): BossCollision_Index is data, the jump table
+03FA4E TouchResponse (BossSpecificCollision): BossCollision_Index is data, the jump table
+03FA50 TouchResponse (BossSpecificCollision): BossCollision_Index is data, the jump table
+03FA52 TouchResponse (BossSpecificCollision): BossCollision_Index is data, the jump table
+03FA54 TouchResponse (BossSpecificCollision): BossCollision_Index is data, the jump table
+03FA56 TouchResponse (BossSpecificCollision): BossCollision_Index is data, the jump table
+03FA58 TouchResponse (BossSpecificCollision): BossCollision_Index is data, the jump table
+02294A Obj1E: the frames to the next point, a distance over the speed of the same sign: never negative
+022978 Obj1E: the frames to the next point, a distance over the speed of the same sign: never negative
+0273BC Obj67: the frames to the next point, a distance over the speed of the same sign: never negative
+0273EA Obj67: the frames to the next point, a distance over the speed of the same sign: never negative
+036080 Obj59: d3 looks tested, but the flags are of a byte just extended with 0: never negative
+036084 Obj59: d3 looks tested, but the flags are of a byte just extended with 0: never negative
+036086 Obj59: d3 looks tested, but the flags are of a byte just extended with 0: never negative
+007A66 ContinueScreen_LoadLetters: its table of letters, data
