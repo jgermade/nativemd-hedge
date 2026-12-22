@@ -10,12 +10,14 @@ What is particular to this project; the generic rules are in [AGENTS.md](AGENTS.
   gets C gets a suite in its game's `scripts/check.sh`: captured states, fuzzed states and edge
   cases, plus runs with the C compared with runs of the original code.
 - Mods are off in the verification tools, and a mod that is off changes nothing: not one bus access.
+- No ROM leaves a CI job: not in an artifact, nor in a cache.
 - Engine changes go to nativemd, not here; update the `nativemd` submodule afterwards.
 
 ## Verification commands
 
 - `sonic1/scripts/check.sh`: ends with `sonic1: all checks pass`.
 - `sonic2/scripts/check.sh`: ends with `sonic2: all checks pass` (some 30 GB of disk while it runs).
+- `web/check.sh`: ends with `web: all checks pass` (after a change to the engine or the build; it needs Emscripten).
 - After a change to a mod: that game's scripts for it (`sonic1/scripts/mods.sh`, `sonic2/scripts/see_through.sh`,
   `widescreen.sh`, `two_player.sh`, `input_early.sh`).
 

@@ -88,15 +88,15 @@ async function play(game) {
     print: (line) => console.log(line),
     printErr: (line) => { console.warn(line); log.push(line); },
     onAbort: failed,
+    onExit: (code) => {                  // Quit game: the files kept, then the page again
+      if (code) failed(`error ${code}`);
+      else module.FS.syncfs(false, () => location.reload());
+    },
   });
   const { FS, IDBFS } = module, folder = `/${game}`, path = `${folder}/${game}.bin`;
   FS.mkdir(folder);
   FS.mount(IDBFS, { autoPersist: true }, folder);
   await new Promise((resolve) => FS.syncfs(true, (error) => { if (error) console.warn(error); resolve(); }));
-  module.onExit = (code) => {            // Quit game: the files kept, then the page again
-    if (code) failed(`error ${code}`);
-    else FS.syncfs(false, () => location.reload());
-  };
   $('#home').hidden = true;
   canvas.hidden = false;
   document.body.classList.add('playing');

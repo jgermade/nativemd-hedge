@@ -6,7 +6,7 @@ name: build
 
 on:
   push:
-    branches: [main, claude/focused-goodall-d8r8p4]   # TEMPORARY
+    branches: [main]
   workflow_call:
     inputs:
       version:

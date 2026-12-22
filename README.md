@@ -12,6 +12,10 @@ Sonic the Hedgehog is SEGA's; this is a non-commercial project with no relation 
 
 ## Playing
 
+In a browser: <https://jgermade.github.io/nativemd-hedge/>, once there is a release; it asks for your ROMs, which stay in
+the browser. The [releases](https://github.com/jgermade/nativemd-hedge/releases) have the players for Linux
+(both games) and a Mac app (Sonic 2, Apple silicon); they ask for your ROM too. Or built here, ROM included:
+
 A Mac or Linux, with a C11 compiler, CMake 3.19 or later, Ninja, Python 3, Lua 5.4, git, bash 4.3 or
 later and SDL2 (`brew install cmake ninja lua sdl2 bash`; `apt install cmake ninja-build lua5.4 libsdl2-dev`).
 
@@ -60,6 +64,13 @@ the lower input latency and the bug fixes on; the verification tools start with 
 `--mod sonic-sprites-file=PATH` takes Sonic's sprites from your own copy of the hack *Sonic 1
 Definitive*, by Inferno; it is not included.
 
+## In a browser
+
+`web/build.sh VERSION` makes the page, with both games as WebAssembly, in `work/web/site` (it needs
+[Emscripten](https://emscripten.org)); serve it with any web server (`python3 -m http.server -d work/web/site`).
+`web/check.sh` runs both games as WebAssembly in node and compares them with the native build: every bus
+access, the final state and the sound.
+
 ## How it is checked
 
 ```sh
@@ -91,6 +102,9 @@ the console's lag frames are outside the engine's contract.
 - `sonic1/`, `sonic2/`: each game's C (`src/`), scripts, and every routine with how it is checked
   (`ROUTINES.md`). `common/`: the C both share.
 - `nativemd/`: the engine (git submodule).
+- `web/`: the page that plays them in a browser. `packaging/`: the releases' files.
+- `.github/workflows/`: `build.yml`, each commit to main checked and built; `release.yml`, by hand, the next
+  version (patch, minor or major): the same, then the GitHub release and the page.
 - `toolchain/`: the assembler the disassemblies need, fetched and built.
 - `test-roms/`: small ROMs of our own that check facts about the hardware.
 - `AGENTS.md`, `STACK.md`: rules for who works here, agents too; `ROADMAP/`, the plan; `RECORD/`, the log.
