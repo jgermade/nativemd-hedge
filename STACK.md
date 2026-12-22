@@ -15,7 +15,7 @@ What is particular to this project; the generic rules are in [AGENTS.md](AGENTS.
 ## Verification commands
 
 - `sonic1/scripts/check.sh`: ends with `sonic1: all checks pass`.
-- `sonic2/scripts/check.sh`: ends with `sonic2: all checks pass` (some 50 GB of disk while it runs).
+- `sonic2/scripts/check.sh`: ends with `sonic2: all checks pass` (some 30 GB of disk while it runs).
 - After a change to a mod: that game's scripts for it (`sonic1/scripts/mods.sh`, `sonic2/scripts/see_through.sh`,
   `widescreen.sh`, `two_player.sh`, `input_early.sh`).
 
