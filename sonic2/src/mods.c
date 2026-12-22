@@ -119,6 +119,7 @@ void s2_mods_resumed(void)                              /* a savestate: maybe ma
 {
     wide_drawn = false;
     sides_shown = -1;
+    s2_sonic_sprites_resumed();
 }
 
 /*
@@ -229,6 +230,9 @@ void s2_mods_from_args(int argc, char **argv)
                 size_t n = strlen(s2_options[k].name);
                 if (!strncmp(m, s2_options[k].name, n) && !strcmp(m + n, "=off") && strncmp(m, "wide-", 5)) s2_options[k].set(0);
             }
+            /* The Definitive's image (the player's copy), on; -file: the saved option still applies */
+            size_t at = !strncmp(m, "sonic-sprites-file=", 19) ? 19 : !strncmp(m, "sonic-sprites=", 14) && strcmp(m + 14, "off") ? 14 : 0;
+            if (at && s2_sonic_sprites_load(m + at)) s2_sonic_sprites = 1;
             if (!strcmp(m, "bushes")) s2_see_bushes = 1;
             if (!strcmp(m, "walls")) s2_walls = 1;
             if (!strcmp(m, "springs")) s2_soft_springs = 1;
@@ -262,6 +266,10 @@ static const char *const two_names[] = { "original", "all lines", "side by side"
 static int get_two(void) { return s2_two_picture; }
 static void set_two(int v) { s2_two_picture = v >= 0 && v < 3 ? v : 0; }
 
+static const char *const sonic_names[] = { "original", "Sonic 1 Definitive" };
+static int get_sonic(void) { return s2_sonic_sprites; }
+static void set_sonic(int v) { s2_sonic_sprites = v == 1 && s2_sonic_sprites_loaded(); }
+
 const nmd_option s2_options[S2_OPTION_COUNT] = {
     { "width", "Widescreen", width_names, 6, get_width, set_width,
       "Wider view of the levels (auto: as wide as the window); menus and two players side by side stay at 320", "Graphics" },
@@ -281,6 +289,8 @@ const nmd_option s2_options[S2_OPTION_COUNT] = {
       "Emerald Hill's and Hill Top's: a see-through cloud of tufts instead of a checkerboard", "Mods" },
     { "springs", "Smooth springs", NULL, 2, get_springs, set_springs,
       "The springs' caps in smooth shades instead of a checkerboard", "Mods" },
+    { "sonic-sprites", "Sonic's sprites", sonic_names, 2, get_sonic, set_sonic,
+      "Those of the hack Sonic 1 Definitive, from your own copy of it (else only the original)", "Mods" },
     { "input-early", "Lower input latency", NULL, 2, get_input_early, set_input_early,
       "The pads are read when the frame starts, one frame sooner (not in demos)", "Mods" },
     { "fixbugs", "Fix bugs", NULL, 2, get_fix_bugs, set_fix_bugs,

@@ -1415,7 +1415,7 @@ int  s2_boxes(nmd_box *out, int max);
 extern const nmd_game sonic2_game;
 
 /* mods.c: the mods (off by default) */
-enum { S2_OPTION_COUNT = 11 };
+enum { S2_OPTION_COUNT = 12 };
 extern bool s2_fix_bugs;                                /* MOD(fixbugs), mods.c */
 extern const nmd_option s2_options[S2_OPTION_COUNT];
 /* widescreen: the engine's wide picture, centred on the 320 view. s2_wide_px: the pixels more on
@@ -1436,6 +1436,15 @@ int s2_shield_sprites(uint32_t obj, uint16_t x, uint16_t y, uint32_t *to, int n)
 void s2_see_through_vblank(void);
 extern int s2_walls, s2_soft_springs;             /* 0 off, 1 on */
 void s2_player_drawn(int first, int count, uint16_t x, uint16_t y);     /* his or the shield's sprite entries */
+/* sonic_sprites.c: MOD(sonic-sprites) */
+extern int s2_sonic_sprites;                            /* 0 off, 1 Sonic 1 Definitive's */
+bool s2_sonic_sprites_load(const char *path);
+bool s2_sonic_sprites_loaded(void);
+void s2_sonic_sprites_loadgfx(uint32_t a0);
+void s2_sonic_sprites_other(void);
+void s2_sonic_sprites_dma(void);
+void s2_sonic_sprites_resumed(void);
+bool s2_sonic_sprites_draw(uint32_t a0, uint8_t flags, uint16_t x, uint16_t y, uint32_t *to, int *n, int side, bool out, bool two);
 void s2_mods_vblank(void);                              /* V-INT's end: changes made in the menu */
 extern bool s2_input_early;                             /* --mod input-early */
 extern int s2_two_picture;                              /* mods.c: the two-player picture */

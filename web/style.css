@@ -19,6 +19,7 @@ a { color: var(--accent); }
 #message { min-height: 1.55em; margin: 1rem 0; color: var(--bad); }
 #games { display: grid; grid-template-columns: repeat(auto-fit, minmax(17rem, 1fr)); gap: 1rem; margin: 0 0 2.5rem; padding: 0; list-style: none; }
 #games li { display: flex; flex-direction: column; padding: 1.25rem; background: var(--card); border: 1px solid var(--line); border-radius: 8px; }
+.extra { grid-column: 1 / -1; }
 .rom { flex: 1; margin: .4rem 0 1.1rem; color: var(--quiet); }
 .actions { display: flex; flex-wrap: wrap; gap: .5rem; }
 button { min-height: 2.75rem; padding: .5rem 1rem; font: inherit; color: var(--ink); background: transparent; border: 1px solid var(--line); border-radius: 6px; cursor: pointer; }

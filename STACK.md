@@ -19,6 +19,7 @@ What is particular to this project; the generic rules are in [AGENTS.md](AGENTS.
 - `sonic2/scripts/check.sh`: ends with `sonic2: all checks pass` (up to 40 GB of disk while it runs).
 - `web/check.sh`: ends with `web: all checks pass` (after a change to the engine or the build; it needs Emscripten).
 - After a change to a mod: that game's scripts for it (`sonic1/scripts/mods.sh`, `sonic2/scripts/see_through.sh`,
-  `widescreen.sh`, `two_player.sh`, `input_early.sh`).
+  `widescreen.sh`, `two_player.sh`, `input_early.sh`, `sonic_sprites.sh`; this one needs the player's own copy of
+  Sonic 1 Definitive, `work/s1/s1definitive.bin`).
 
 On a Mac, with bash 4.3 or later and the GNU tools first in the PATH (README.md).

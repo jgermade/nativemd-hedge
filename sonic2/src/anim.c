@@ -480,8 +480,9 @@ static void frame_d0(void)
 void abi_Sonic_Animate(void)        { m_Sonic_Animate(); }
 void abi_Tails_Animate(void)        { A[1] = TailsAniData; m_Tails_Animate_Part2(); }
 void abi_Tails_Animate_Part2(void)  { m_Tails_Animate_Part2(); }
-void abi_LoadSonicDynPLC_Part2(void) { dplc(Sonic_LastLoadedDPLC, DPLC_Sonic, 0xF000, ArtUnc_Sonic); }
-void abi_LoadSonicDynPLC(void)      { frame_d0(); abi_LoadSonicDynPLC_Part2(); }
+static void sonic_dplc(void) { dplc(Sonic_LastLoadedDPLC, DPLC_Sonic, 0xF000, ArtUnc_Sonic); }
+void abi_LoadSonicDynPLC_Part2(void) { s2_sonic_sprites_other(); sonic_dplc(); }
+void abi_LoadSonicDynPLC(void)      { s2_sonic_sprites_loadgfx(A[0]); frame_d0(); sonic_dplc(); }   /* MOD(sonic-sprites) */
 void abi_LoadTailsDynPLC_Part2(void) { dplc(Tails_LastLoadedDPLC, DPLC_Tails, 0xF400, ArtUnc_Tails); }
 void abi_LoadTailsTailsDynPLC(void) { frame_d0(); dplc(TailsTails_LastLoadedDPLC, DPLC_Tails, 0xF600, ArtUnc_Tails); }
 void abi_LoadTailsDynPLC(void)      { frame_d0(); abi_LoadTailsDynPLC_Part2(); }
