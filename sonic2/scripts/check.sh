@@ -41,7 +41,8 @@ join() {  # WHAT
     echo "$1 failed: $(basename -s .failed "${f[@]}" | tr '\n' ' ')" >&2; exit 1
 }
 nf=0
-statefuzz() { nf=$((nf + 1)); bg "fuzz$nf" "$T/nmd-statefuzz" "$@"; }   # each call writes its own files
+# Each call writes its own files, always as deltas (~100 bytes each, not ~140 KB) of a state that stays.
+statefuzz() { nf=$((nf + 1)); bg "fuzz$nf" "$T/nmd-statefuzz" "$@" --delta; }
 T0=$SECONDS
 phase() { echo "time $1: $((SECONDS - T0)) s"; T0=$SECONDS; }
 fail=0

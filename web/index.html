@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>nativemd-hedge: play in the browser</title>
+<meta name="description" content="Sonic the Hedgehog 1 and 2 as C, running natively in the browser with your own ROM.">
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main id="home">
+  <header>
+    <h1>nativemd-hedge</h1>
+    <p>The programs of two Mega Drive games as C, compiled to WebAssembly. No emulator, and no ROM here:
+      the art and the music come from <strong>your own copy</strong>, which stays in this browser.</p>
+  </header>
+  <p id="message" role="status"></p>
+  <ul id="games">
+    <li data-game="sonic1">
+      <h2>Sonic the Hedgehog</h2>
+      <p class="rom"></p>
+      <div class="actions"><button class="play" disabled>Play</button><button class="choose">Choose ROM</button><button class="forget" hidden>Forget ROM</button></div>
+    </li>
+    <li data-game="sonic2">
+      <h2>Sonic the Hedgehog 2</h2>
+      <p class="rom"></p>
+      <div class="actions"><button class="play" disabled>Play</button><button class="choose">Choose ROM</button><button class="forget" hidden>Forget ROM</button></div>
+    </li>
+  </ul>
+  <input type="file" id="file" accept=".bin,.md,.gen" hidden>
+  <section>
+    <h2>Controls</h2>
+    <p>A keyboard or a game controller is needed.</p>
+    <dl>
+      <div><dt><kbd>←</kbd> <kbd>↑</kbd> <kbd>↓</kbd> <kbd>→</kbd></dt><dd>Move</dd></div>
+      <div><dt><kbd>A</kbd> <kbd>S</kbd> <kbd>D</kbd></dt><dd>A, B, C</dd></div>
+      <div><dt><kbd>Enter</kbd></dt><dd>Start</dd></div>
+      <div><dt><kbd>Esc</kbd></dt><dd>Menu: mods, video, savestates, quit</dd></div>
+      <div><dt><kbd>P</kbd></dt><dd>Pause</dd></div>
+      <div><dt><kbd>M</kbd></dt><dd>Mute</dd></div>
+      <div><dt><kbd>Tab</kbd></dt><dd>Fast forward, while held</dd></div>
+      <div><dt><kbd>Alt</kbd> <kbd>Enter</kbd></dt><dd>Fullscreen</dd></div>
+    </dl>
+    <p>Two players on one keyboard: player 1 has <kbd>R</kbd> <kbd>D</kbd> <kbd>F</kbd> <kbd>G</kbd> to move,
+      <kbd>Q</kbd> <kbd>A</kbd> <kbd>Z</kbd> and <kbd>1</kbd> for Start; player 2 the arrows,
+      <kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> and <kbd>Enter</kbd>.</p>
+  </section>
+  <footer>
+    <p>Version @VERSION@. <a href="https://github.com/jgermade/nativemd-hedge">Source and downloads</a>. <a href="licenses/LICENSE.md">Licence</a>.</p>
+    <p>The original games, their names, characters, art and music belong to SEGA. This is a non-commercial
+      decompilation, not made, approved or supported by SEGA. Please own the games.</p>
+  </footer>
+</main>
+<canvas id="canvas" tabindex="-1" hidden></canvas>
+<script type="module" src="player.js"></script>
+</body>
+</html>

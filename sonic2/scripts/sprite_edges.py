@@ -9,7 +9,7 @@ Usage: sprite_edges.py BASE.nmds OUTDIR   (BASE: a level state with the player d
 import os, random, struct, sys
 
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'sonic1', 'scripts'))
-from edge_states import load, save, poke, RAM_OFF   # noqa: E402
+from edge_states import bytearray, load, save, poke, RAM_OFF   # noqa: E402
 
 LISTS, PLAYER = 0xAC00, 0xB000
 CAM_X, CAM_Y = 0xEE00, 0xEE04

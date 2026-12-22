@@ -1,0 +1,115 @@
+# Every commit to main: both games checked against the original code, and the builds.
+# release.yml runs it too, with the version its builds are named after.
+# The checks need the ROMs: each job rebuilds them from the disassemblies and they go with it;
+# never an artifact, never a cache.
+name: build
+
+on:
+  push:
+    branches: [main]
+  workflow_call:
+    inputs:
+      version:
+        description: The version of the builds, without the v (none, the commit's)
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+env:
+  VERSION: ${{ inputs.version || format('dev-{0}', github.sha) }}
+  EMSDK_VERSION: 7.0.5
+
+jobs:
+  test:
+    name: test (${{ matrix.game }})
+    runs-on: ubuntu-24.04
+    timeout-minutes: 300
+    strategy:
+      fail-fast: false
+      matrix:
+        game: [sonic1, sonic2]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - name: Room for the captured states
+        run: |
+          sudo rm -rf /usr/local/lib/android /usr/share/dotnet /usr/share/swift /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache
+          df -h /
+      - name: Dependencies
+        run: sudo apt-get update -q && sudo apt-get install -yq ninja-build lua5.4 python3-numpy
+      - name: Check
+        env:
+          GAME: ${{ matrix.game }}
+        run: '"$GAME/scripts/check.sh"'
+
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - name: Dependencies
+        run: |
+          sudo apt-get update -q && sudo apt-get install -yq ninja-build lua5.4
+          git clone -q --depth 1 --branch "$EMSDK_VERSION" https://github.com/emscripten-core/emsdk "$RUNNER_TEMP/emsdk"
+          "$RUNNER_TEMP/emsdk/emsdk" install "$EMSDK_VERSION" > /dev/null
+          "$RUNNER_TEMP/emsdk/emsdk" activate "$EMSDK_VERSION" > /dev/null
+          echo "$RUNNER_TEMP/emsdk/upstream/emscripten" >> "$GITHUB_PATH"
+      - name: Build the page
+        run: |
+          web/build.sh "$VERSION"
+          mkdir -p work/dist
+          cd work/web/site && zip -qr "$GITHUB_WORKSPACE/work/dist/nativemd-hedge-$VERSION-web.zip" .
+      - name: Check the WebAssembly against the native build
+        run: web/check.sh
+      - uses: actions/upload-artifact@v7
+        with:
+          name: build-web
+          path: work/dist/*.zip
+          if-no-files-found: error
+
+  linux:
+    name: linux (${{ matrix.arch }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { arch: x86_64, runner: ubuntu-22.04 }
+          - { arch: arm64, runner: ubuntu-22.04-arm }
+    # the oldest there is: the players run on that glibc or later
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - name: Dependencies
+        run: sudo apt-get update -q && sudo apt-get install -yq ninja-build libsdl2-dev
+      - name: Build
+        run: packaging/linux.sh "$VERSION"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: build-linux-${{ matrix.arch }}
+          path: work/dist/*.tar.gz
+          if-no-files-found: error
+
+  macos:
+    runs-on: macos-15
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          submodules: true
+      - name: Dependencies
+        run: brew install --quiet ninja
+      - name: Build Sonic 2's app
+        run: sonic2/scripts/app_macos.sh "$VERSION"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: build-macos-arm64
+          path: work/app/*.zip
+          if-no-files-found: error

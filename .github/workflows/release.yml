@@ -1,0 +1,101 @@
+# By hand (Actions, release, Run workflow): the next version. It runs build.yml whole, makes the
+# GitHub release with its builds, and publishes the page that plays the games in a browser.
+# The page needs GitHub Pages on, once: Settings, Pages, Source: GitHub Actions.
+name: release
+
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: The version's part that goes up
+        type: choice
+        options: [patch, minor, major]
+        default: patch
+        required: true
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release
+
+jobs:
+  version:
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      pages: read
+    outputs:
+      version: ${{ steps.next.outputs.version }}
+    steps:
+      - name: Only from main
+        if: github.ref != 'refs/heads/main'
+        run: echo "::error::A release is made from main, not from $GITHUB_REF_NAME"; exit 1
+      - name: Pages is on           # known now, not after an hour of checks
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ "$(gh api "repos/$GITHUB_REPOSITORY/pages" --jq .build_type)" = workflow ] ||
+            { echo "::error::Turn GitHub Pages on: Settings, Pages, Source: GitHub Actions"; exit 1; }
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: next
+        env:
+          BUMP: ${{ inputs.bump }}
+        run: |
+          version=$(git tag | packaging/next_version.sh "$BUMP")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "Version $version" >> "$GITHUB_STEP_SUMMARY"
+
+  build:
+    needs: version
+    uses: ./.github/workflows/build.yml
+    with:
+      version: ${{ needs.version.outputs.version }}
+
+  release:
+    needs: [version, build]
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      VERSION: ${{ needs.version.outputs.version }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: build-*
+          path: builds
+          merge-multiple: true
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd builds
+          sha256sum -- * > SHA256SUMS
+          cat SHA256SUMS
+          gh release create "v$VERSION" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "nativemd-hedge $VERSION" --generate-notes \
+            --notes "No ROM is included: each player asks for yours (revision 01, unmodified). In the browser, or for Linux (both games) and Apple silicon Macs (Sonic 2). The original games belong to SEGA." \
+            -- *
+
+  pages:
+    needs: [version, release]
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: build-web
+          path: builds
+      - run: unzip -q builds/*-web.zip -d site
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+      - id: deploy
+        uses: actions/deploy-pages@v5
