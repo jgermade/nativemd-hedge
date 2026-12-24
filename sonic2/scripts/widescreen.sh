@@ -2,7 +2,7 @@
 # The widescreen mod (nativemd docs/mods.md; src/mods.c), from the start of every zone, with
 # recorded moves. Two equalities, on a picture every 50 frames:
 #   centre   the wide picture's middle 320 pixels are the picture without the mod (HUD in its
-#            original place), at 352 and 416 pixels. Without 4 at each edge: there some objects
+#            original place), at 352 and 480 pixels (the widest). Without 4 at each edge: there some objects
 #            drawn wider than the width they are culled by show sooner;
 #   redraw   a savestate made without the mod and loaded in widescreen (the planes drawn again
 #            whole) gives the pictures of a run in widescreen all along (the planes drawn strip
@@ -78,19 +78,19 @@ one() {  # NAME ZONE ACT FRAMES LINES REDRAW_FROM CENTRE_FRAMES
     python3 -I "$ROOT/sonic2/scripts/teleport.py" "$O/base.nmds" "$st" 0C "$2" "$3"
     at=(--state "$st" --pc MainGameLoop)
     [ "$2" = 00 ] && at+=(--mod fixbugs)
-    run "$n.416" 1000 "$O/moves.txt" "${at[@]}" --width 416 --mod wide-hud=view --frame-hashes "$O/$n.h1"
-    run "$n.again" 1000 "$O/moves.txt" "${at[@]}" --width 416 --mod wide-hud=view --frame-hashes "$O/$n.h2"
+    run "$n.480" 1000 "$O/moves.txt" "${at[@]}" --width 480 --mod wide-hud=view --frame-hashes "$O/$n.h1"
+    run "$n.again" 1000 "$O/moves.txt" "${at[@]}" --width 480 --mod wide-hud=view --frame-hashes "$O/$n.h2"
     cmp "$O/$n.h1" "$O/$n.h2" || { echo "$n: FAILED: two runs differ"; return 1; }
     if [ "$frames" -gt 0 ]; then
         run "$n.320" "$frames" "$O/moves.txt" "${at[@]}" --savestate-out "400:$O/$n.nmsv"
         run "$n.352" "$frames" "$O/moves.txt" "${at[@]}" --width 352 --mod wide-hud=view
         SHOTS=51 SHIFT=399 run "$n.load" $((frames - 399)) "$O/later.txt" --savestate-in "1:$O/$n.nmsv" \
-            --width 416 --mod wide-hud=view "${at[@]:4}"
-        for w in 352 416; do
+            --width 480 --mod wide-hud=view "${at[@]:4}"
+        for w in 352 480; do
             p=(); for ((f = 150; f < centre; f += 50)); do p+=("$O/$n.320-$f.png" "$O/$n.$w-$f.png"); done
             python3 -I "$O/same.py" centre "$lines" "${p[@]}" || { echo "$n: FAILED"; return 1; }
         done
-        p=(); for ((f = from; f < frames; f += 50)); do p+=("$O/$n.416-$f.png" "$O/$n.load-$f.png"); done
+        p=(); for ((f = from; f < frames; f += 50)); do p+=("$O/$n.480-$f.png" "$O/$n.load-$f.png"); done
         python3 -I "$O/same.py" redraw "$lines" "${p[@]}" || { echo "$n: FAILED"; return 1; }
     fi
     echo "$n: ok ($frames frames)"; touch "$O/$n.ok"
@@ -99,10 +99,11 @@ one() {  # NAME ZONE ACT FRAMES LINES REDRAW_FROM CENTRE_FRAMES
 #   ehz: with fixbugs: the last two lines have no scroll of their own in the original;
 #   arz2: the original drops a pillar's top there, over the line's 320 dots; the wide one less;
 #   mtz1: the player dies; until the restart only what was on screen is shown (the savestate has it);
+#   ooz1: a lost ring bounces once more: it is on screen in the wide picture;
 #   mtz3, ooz2: Tails and an Aquis (it shoots) do other things when they are on screen.
 RUNS="ehz1:00:0:1000:224 ehz2:00:1:1000:224 cpz1:0D:0:1000:224 cpz2:0D:1:1000:224 arz1:0F:0:1000:224
       arz2:0F:1:1000:224:450:400 cnz1:0C:0:1000:224 cnz2:0C:1:1000:224 htz1:07:0:1000:224 htz2:07:1:1000:224
-      mcz1:0B:0:1000:224 mcz2:0B:1:1000:224 ooz1:0A:0:1000:224 ooz2:0A:1:650:224 mtz1:04:0:1000:224:650
+      mcz1:0B:0:1000:224 mcz2:0B:1:1000:224 ooz1:0A:0:1000:224:450:750 ooz2:0A:1:650:224 mtz1:04:0:1000:224:650
       mtz2:04:1:1000:224 mtz3:05:0:750:224 scz:10:0:0:224 wfz:06:0:0:224 dez:0E:0:0:224"
 fail=0
 for r in $RUNS; do

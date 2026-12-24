@@ -25,6 +25,10 @@ static const uint8_t *alt_pieces;
 static uint32_t alt_base;
 static uint8_t piece_rd(uint32_t a) { return alt_pieces ? alt_pieces[a - alt_base] : m68k_rd8(a); }
 
+/* MOD(widescreen): the pieces are of an object at camera coordinates (or the special stage's
+ * blocks), not kept to the 320 view: the wide picture shows both sides. */
+static bool wide_pieces;
+
 /* The buildsprite macro: d1 + 1 pieces from a1 to the buffer at a2 (d5 = sprites so far). */
 static void build_pieces(bool xflip, bool yflip)
 {
@@ -71,8 +75,13 @@ static void build_pieces(bool xflip, bool yflip)
             sub_w(D(0), M68K.d[4]);
         }
         add_w(D(0), M68K.d[3]);
+        int wx = (int16_t)lo_w(M68K.d[0]);
         and_w(D(0), 0x1FF);
         if (flag(M68K_SR_Z)) add_w(D(0), 1);            /* X = 0 would mask sprites */
+        if (wide_pieces && wx >= 0x200 && wx < 128 + 320 + s1_wide_px)
+            M68K.d[0] = set_w(M68K.d[0], (uint16_t)wx);     /* bit 9: the engine's widest pictures */
+        else if (wide_pieces && s1_wide_px > 64 && (wx < 0 || wx >= 0x200))
+            M68K.d[0] = set_w(M68K.d[0], 1);            /* the 9 bits would show it on the other side */
         wr16_flags(*a2, M68K.d[0]); *a2 += 2;
         uint16_t n = (uint16_t)(M68K.d[1] - 1);         /* dbf d1,.loopSpritePieces */
         M68K.d[1] = set_w(M68K.d[1], n);
@@ -82,7 +91,12 @@ static void build_pieces(bool xflip, bool yflip)
 
 /* BuildSpr_Normal: d1 + 1 pieces from a1 at d3 / d2 (X / Y), a3 = VRAM settings; the
  * Special Stage's SS_ShowLayout calls it directly. */
-void abi_BuildSpr_Normal(void) { build_pieces(false, false); }
+void abi_BuildSpr_Normal(void)
+{
+    wide_pieces = s1_wide_px != 0;
+    build_pieces(false, false);
+    wide_pieces = false;
+}
 
 static void buildspr_flipx(void)
 {
@@ -195,7 +209,9 @@ static void build_object(void)
 draw:
     {
         uint32_t first = M68K.a[2];
+        wide_pieces = s1_wide_px && m68k_rd8(a0 + obRender) & 0xC;
         buildspr_draw();
+        wide_pieces = false;
         alt_pieces = NULL;
         if (s1_wide_px && !(m68k_rd8(a0 + obRender) & 0xC) && m68k_rd8(a0) != 0x21)
             clip_to_view(first, M68K.a[2]);

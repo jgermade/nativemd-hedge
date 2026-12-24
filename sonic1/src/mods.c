@@ -1175,8 +1175,9 @@ void s1_mods_vblank(void)
 
 /* Widescreen: off, auto (the width that fills the window, nmd_get_fit_width, followed as it
  * changes: s1_mods_vblank), or a width. */
-static const int widths[] = { 320, 0, 352, 384, 400, 416 };
-static const char *const width_names[] = { "off (320)", "auto", "352", "384", "400", "416" };
+static const int widths[] = { 320, 0, 352, 384, 400, 416, 448, 480 };
+static const char *const width_names[] = { "off (320)", "auto", "352", "384", "400", "416", "448", "480" };
+enum { WIDTHS = sizeof widths / sizeof *widths };
 static void apply_width(int w)
 {
     if (w <= 320) w = 0;
@@ -1190,7 +1191,7 @@ static int get_width(void)
 {
     if (wide_auto) return 1;
     unsigned w = nmd_get_width();
-    for (int i = 2; i < 6; i++) if ((unsigned)widths[i] == w) return i;
+    for (int i = 2; i < WIDTHS; i++) if ((unsigned)widths[i] == w) return i;
     return 0;
 }
 static void set_width(int v)
@@ -1263,7 +1264,7 @@ static int get_spindash(void) { return s1_spindash; }
 static void set_spindash(int v) { s1_spindash = v != 0; }
 
 const nmd_option s1_options[] = {
-    { "width", "Widescreen", width_names, 6, get_width, set_width,
+    { "width", "Widescreen", width_names, WIDTHS, get_width, set_width,
       "Wider view of the levels (auto: as wide as the window); menus stay 320 wide in the middle", "Graphics" },
     { "wide-ends", "Level ends", ends_names, 2, get_ends, set_ends,
       "Widescreen past a level's start or end: its first / last part repeated, or black", "Graphics" },

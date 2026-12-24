@@ -72,6 +72,7 @@ static void draw_pieces(uint32_t sizes, uint32_t flip_x, uint32_t flip_y)   /* a
             sub_w(D(0), M68K.d[4]);
         }
         add_w(D(0), M68K.d[3]);
+        int far = wide ? (int16_t)lo_w(M68K.d[0]) : 0;
         if (wide) {                                     /* MOD(widescreen): put_x of sprites.c */
             int x = (int16_t)lo_w(M68K.d[0]), px = x - 128, w = ((m68k_rd8(A[1] - 7) >> 2 & 3) + 1) * 8;
             if (x <= 0 || x > 0x1FF) M68K.d[0] = set_w(M68K.d[0], 1);
@@ -79,6 +80,7 @@ static void draw_pieces(uint32_t sizes, uint32_t flip_x, uint32_t flip_y)   /* a
         }
         and_w(D(0), 0x1FF);
         if (f_eq()) add_w(D(0), 1);
+        if (s2_wide_far(far)) M68K.d[0] = set_w(M68K.d[0], (uint16_t)far);
         put_w(M68K.d[0]);
     } while (dbra(D(1)));
 }

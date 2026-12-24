@@ -1429,6 +1429,8 @@ bool s2_wide_level(void);                               /* a level is on screen 
 int  s2_wide_act_limit(int right);                      /* the act's own left (0) / right (1) camera limit */
 bool s2_wide_empty_column(int chunk);                   /* the foreground has nothing in this column */
 int  s2_wide_hud_x(void);                               /* the HUD's shift to the left */
+/* A sprite's x past the 9 bits and still in the picture: put whole, bit 9 is the engine's (nmd_config.width) */
+static inline bool s2_wide_far(int x) { return x >= 0x200 && x < 128 + 320 + s2_wide_px; }
 void s2_wide_redraw(void);                              /* draw.c: both planes, for the width as it is now */
 void s2_mods_resumed(void);                             /* a savestate was loaded */
 extern int s2_see_shield, s2_see_waterfalls, s2_see_bushes;  /* seethrough.c */

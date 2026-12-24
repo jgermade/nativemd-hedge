@@ -247,6 +247,7 @@ static void refresh_now(void)
         unsigned tile = (be16(pc + 2) + gfx) ^ (xf ? 0x800u : 0) ^ (yf ? 0x1000u : 0);
         unsigned yy = (unsigned)(sy + y) & 0x3FF, xx = (unsigned)(sx + x) & 0x1FF;
         if (!xx) xx = 1;
+        if (sx + x >= 0x200 && sx + x < 128 + 320 + s1_wide_px) xx = (unsigned)(sx + x);   /* MOD(widescreen) */
         e[0] = (uint8_t)(yy >> 8); e[1] = (uint8_t)yy; e[2] = (uint8_t)size; e[3] = link;
         e[4] = (uint8_t)(tile >> 8); e[5] = (uint8_t)tile; e[6] = (uint8_t)(xx >> 8); e[7] = (uint8_t)xx;
     }
