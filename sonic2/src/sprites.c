@@ -52,6 +52,7 @@ static bool in_sides;                                   /* the object is not in 
 static bool wraps;                                      /* Chemical Plant's pylon (Obj7C), below */
 static void put_x(void)
 {
+    int far = wide ? (int16_t)lo_w(M68K.d[0]) : 0;
     /* A piece the 9 bits would bring round to the other side, which the wide picture reaches.
      * The pylon goes round once on purpose (its x: 0 to -$228): out only when past that. */
     if (wide) {
@@ -64,6 +65,7 @@ static void put_x(void)
     }
     and_w(D(0), 0x1FF);
     if (flag(M68K_SR_Z)) add_w(D(0), 1);
+    if (s2_wide_far(far)) M68K.d[0] = set_w(M68K.d[0], (uint16_t)far);
     put_w(M68K.d[0]);
 }
 

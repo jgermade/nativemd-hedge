@@ -114,7 +114,10 @@ static void get_block_data_2(void)
 /*
  * MOD(widescreen), ends filled: a layout X past the level's ends (left of 0; right of the
  * widest right limit's view, for plane A) read 256 pixels (a chunk) at a time back inside:
- * the sides show the level's first / last chunk again instead of black.
+ * the sides show the level's first / last chunk again instead of black. A background that
+ * repeats every 512 pixels (Labyrinth, Star Light, Spring Yard) goes on so to the left too:
+ * its lines scroll apart from the camera of its strips, so what is drawn left of 0 is also
+ * the plane's columns up to 511, which other lines show.
  */
 /*
  * MOD(widescreen): posts for the two springs set on a level's left boundary (objpos: SYZ 2
@@ -148,7 +151,10 @@ static void wide_fill_x(void)
     int x = (int16_t)lo_w(M68K.d[5]);
     if (M68K.a[3] == sext_w(S1_v_screenposx & 0xFFFF) && spring_post(x)) return;
     if (x < 0) {
-        x = ((x % 256) + 256) % 256;
+        uint8_t zone = m68k_rd8(S1_v_zone);
+        bool loops = M68K.a[3] != sext_w(S1_v_screenposx & 0xFFFF) && (zone == 1 || zone == 3 || zone == 4);
+        int period = loops ? 512 : 256;
+        x = ((x % period) + period) % period;
     } else if (M68K.a[3] == sext_w(S1_v_screenposx & 0xFFFF)) {
         int r1 = (int16_t)m68k_rd16(S1_v_limitright1), r2 = (int16_t)m68k_rd16(S1_v_limitright2);
         int end = (r1 > r2 ? r1 : r2) + 320;

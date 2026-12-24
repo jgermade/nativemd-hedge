@@ -5,6 +5,7 @@
  * original leaves them at RTS.
  */
 #include <math.h>
+#include <stdlib.h>
 #include "sonic1.h"
 
 #include "ops.h"
@@ -445,13 +446,15 @@ static void movem_w_restore(int n, const uint16_t *w)  /* movem.w (sp)+,d0-dN: s
 
 /*
  * MOD(widescreen): the stage drawn from a grid of WIDE_GRID x WIDE_GRID blocks instead of
- * 16 x 16 (384 pixels: a 400-416 wide picture showed its sides empty while the grid was
- * not turned). The same centre, the same rotation arithmetic as .rotateRows (sine and cosine
+ * 16 x 16 (384 pixels: a wider picture showed its sides empty while the grid was not
+ * turned; 24 reach the corners of the widest, 265 pixels from the centre, at any angle). The same centre, the same rotation arithmetic as .rotateRows (sine and cosine
  * x 24, 16 x 16 multiplications, >> 8), the same block drawing; the game's own rotation
  * matrix in RAM (SS_ROTMATRIX) is still computed as the original does (state unchanged).
- * The cells outside the layout's rows are skipped.
+ * The cells outside the layout's rows are skipped. The console's 80 sprites do not always
+ * reach for a picture so wide: the cells furthest to the sides are left out then, instead of
+ * the last rows.
  */
-enum { WIDE_GRID = 20 };
+enum { WIDE_GRID = 24 };
 
 /*
  * MOD(ss-smooth): the maze turned smoothly. The game draws it at its angle's high byte
@@ -480,6 +483,8 @@ static void wide_grid(uint16_t d5_saved)
         fs = sin(a) * 256.0;
         fc = cos(a) * 256.0;
     }
+    struct { int16_t x, y; uint16_t gfx; uint8_t pieces; uint32_t map; } cell[WIDE_GRID * WIDE_GRID];
+    int cells = 0, pieces = 0, room = 80 - (int)(M68K.d[5] & 0xFF);
     for (int r = 0; r < WIDE_GRID; r++, y = (int16_t)(y + SS_BLOCK)) {
         int32_t px = x0 * cs - y * sn, py = x0 * sn + y * cs;
         for (int c = 0; c < WIDE_GRID; c++, px += c24, py += s24) {
@@ -500,15 +505,34 @@ static void wide_grid(uint16_t d5_saved)
             uint32_t map = m68k_rd32(a5);
             uint16_t frame = m68k_rd16(a5 + 4);
             map += (uint32_t)(int16_t)m68k_rd16(map + (uint32_t)(frame * 2));
-            M68K.a[1] = map;
-            M68K.a[3] = sext_w(m68k_rd16(a5 + 6));
-            unsigned n = m68k_rd8(M68K.a[1]); M68K.a[1] += 1;
+            unsigned n = m68k_rd8(map);
             if (!n) continue;                           /* a blank frame */
-            M68K.d[1] = set_w(M68K.d[1], (uint16_t)(n - 1));
-            M68K.d[2] = set_w(M68K.d[2], (uint16_t)yy);
-            M68K.d[3] = set_w(M68K.d[3], (uint16_t)x);
-            abi_BuildSpr_Normal();
+            cell[cells].x = (int16_t)x;
+            cell[cells].y = (int16_t)yy;
+            cell[cells].gfx = m68k_rd16(a5 + 6);
+            cell[cells].pieces = (uint8_t)n;
+            cell[cells++].map = map + 1;
+            pieces += (int)n;
         }
+    }
+    while (pieces > room && s1_wide_px) {
+        int out = -1, far = 160 - SS_BLOCK / 2;         /* never one well inside the 320 view */
+        for (int i = 0; i < cells; i++) {
+            int d = abs(cell[i].x - (128 + 160));
+            if (cell[i].pieces && d > far) { far = d; out = i; }
+        }
+        if (out < 0) break;
+        pieces -= cell[out].pieces;
+        cell[out].pieces = 0;
+    }
+    for (int i = 0; i < cells; i++) {
+        if (!cell[i].pieces) continue;
+        M68K.a[1] = cell[i].map;
+        M68K.a[3] = sext_w(cell[i].gfx);
+        M68K.d[1] = set_w(M68K.d[1], (uint16_t)(cell[i].pieces - 1));
+        M68K.d[2] = set_w(M68K.d[2], (uint16_t)cell[i].y);
+        M68K.d[3] = set_w(M68K.d[3], (uint16_t)cell[i].x);
+        abi_BuildSpr_Normal();
     }
 }
 

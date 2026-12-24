@@ -214,9 +214,9 @@ bool s2_sonic_sprites_draw(uint32_t a0, uint8_t flags, uint16_t x, uint16_t y, u
         if (two) { tile = (tile & 0xF800) | (tile & 0x7FF) >> 1; size = (size & 0x0C) | (size & 3) >> 1; }
         if (side) {
             if (out && (px - 128 + w <= -s2_wide_px || px - 128 >= 320 + s2_wide_px)) py = 0;
-            if (px <= 0 || px > 0x1FF) px = 1;
+            if (px <= 0 || (px > 0x1FF && !s2_wide_far(px))) px = 1;
         }
-        px &= 0x1FF;
+        if (!side || !s2_wide_far(px)) px &= 0x1FF;
         ++*n;
         m68k_wr16(*to, (uint16_t)py);
         m68k_wr8(*to + 2, (uint8_t)size);

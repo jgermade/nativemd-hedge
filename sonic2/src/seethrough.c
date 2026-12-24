@@ -61,7 +61,8 @@ static int pieces(uint32_t obj, int frame, uint16_t x, uint16_t y, uint32_t *to,
     for (p += 2; count--; p += 8) {                     /* y, size, tile, the two-player one, x */
         if (n >= 0x50) break;
         uint16_t head = rom16(p);
-        uint16_t px9 = (uint16_t)((x + rom16(p + 6)) & 0x1FF);
+        int far = (int16_t)(x + rom16(p + 6));
+        uint16_t px9 = (uint16_t)(s2_wide_far(far) ? far : far & 0x1FF);
         n++;
         m68k_wr16(*to, (uint16_t)(y + (int8_t)(head >> 8)));
         m68k_wr8(*to + 2, (uint8_t)head);

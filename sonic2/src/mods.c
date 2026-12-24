@@ -11,7 +11,7 @@
  * V-INT (no WaitForVint in between) is made there. Off in demos (recorded input). The
  * pending read is not machine state: a state saved with the mod on may lose it.
  *
- * widescreen (--width 336-424, or the menu): the levels with more on each side. The planes'
+ * widescreen (--width 336-480, or the menu): the levels with more on each side. The planes'
  * strips (draw.c), the rows of a level's start (levelsetup.c, titlecardart.c), the sprites'
  * and rings' limits (sprites.c, rings.c), the HUD (hud.c) and the players' sides (sonic.c)
  * reach the wide view; the camera, the objects' loading (it reaches further already) and the
@@ -179,18 +179,19 @@ void s2_mods_vblank(void)
     nmd_wide_extend(screen == 2);
 }
 
-static const int widths[] = { 0, 0, 352, 384, 400, 416 };
-static const char *const width_names[] = { "off (320)", "auto", "352", "384", "400", "416" };
+static const int widths[] = { 0, 0, 352, 384, 400, 416, 448, 480 };
+static const char *const width_names[] = { "off (320)", "auto", "352", "384", "400", "416", "448", "480" };
+enum { WIDTHS = sizeof widths / sizeof *widths };
 static int get_width(void)
 {
     if (wide_auto) return 1;
-    for (int i = 2; i < 6; i++) if (widths[i] == wide_want) return i;
+    for (int i = 2; i < WIDTHS; i++) if (widths[i] == wide_want) return i;
     return 0;
 }
 static void set_width(int v)                            /* applied at the next V-INT */
 {
     wide_auto = v == 1;
-    wide_want = v >= 0 && v < 6 ? widths[v] : 0;
+    wide_want = v >= 0 && v < WIDTHS ? widths[v] : 0;
 }
 static const char *const ends_names[] = { "black", "filled" };
 static int get_ends(void) { return s2_wide_fill; }
@@ -271,7 +272,7 @@ static int get_sonic(void) { return s2_sonic_sprites; }
 static void set_sonic(int v) { s2_sonic_sprites = v == 1 && s2_sonic_sprites_loaded(); }
 
 const nmd_option s2_options[S2_OPTION_COUNT] = {
-    { "width", "Widescreen", width_names, 6, get_width, set_width,
+    { "width", "Widescreen", width_names, WIDTHS, get_width, set_width,
       "Wider view of the levels (auto: as wide as the window); menus and two players side by side stay at 320", "Graphics" },
     { "wide-ends", "Level ends", ends_names, 2, get_ends, set_ends,
       "Widescreen past a level's start or end: its first / last part repeated, or black", "Graphics" },

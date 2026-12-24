@@ -90,7 +90,7 @@ latency() {  # LABEL [OPTIONS...]
     done
     echo "latency, $label:$got frame(s)"
 }
-awk 'NR <= 804 { print; next } { print 0 }' "$O/game.txt" | head -1200 > "$O/quiet.txt"
+awk 'NR > 1200 { exit } NR <= 804 { print; next } { print 0 }' "$O/game.txt" > "$O/quiet.txt"
 latency "contract order"
 latency "early display" --early-display
 latency "early display + input-early" --early-display --mod input-early

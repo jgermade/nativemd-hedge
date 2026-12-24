@@ -43,7 +43,7 @@ Both players start with some mods on; the verification tools start with all of t
 games are then the original ones.
 
 **Sonic 2** (`s2-play` starts with them on, and fullscreen; `--mod NAME=off`): `input-early`
-(lower input latency), checked by `sonic2/scripts/input_early.sh`, and widescreen (`--width 336-424`,
+(lower input latency), checked by `sonic2/scripts/input_early.sh`, and widescreen (`--width 336-480`,
 or `--mod width=auto` for the window's; `--mod wide-ends=black`, `--mod wide-hud=view`; in the menu,
 Graphics), checked by `sonic2/scripts/widescreen.sh`, and see-through effects (`--mod shield=1-4`, 4 the smooth
 pulse; `--mod waterfalls` or `waterfalls=filled`; `--mod bushes`; `--mod walls`, the
@@ -52,7 +52,7 @@ player and the shield kept behind walls; `--mod springs`, smooth caps;
 and the two-player game in full resolution (`--mod two-player`, s2-play's default, or `two-player=sides`), checked by
 `sonic2/scripts/two_player.sh`.
 
-**Sonic 1**: widescreen (auto by default: as wide as the window, which opens at the screen's proportion; `--width 336-416` for a fixed width, `--mod width=off` for 320; `--mod wide-hud=view` keeps the HUD where the console had
+**Sonic 1**: widescreen (auto by default: as wide as the window, which opens at the screen's proportion; `--width 336-480` for a fixed width, `--mod width=off` for 320; `--mod wide-hud=view` keeps the HUD where the console had
 it), `--mod fixbugs` (the disassembly's FixBugs = 1, checked against that build by
 `scripts/fixbugs.sh`), `--mod input-early` (the pad read when the frame's code starts:
 one frame less input lag, 1 frame from the pad's sample to the picture with early display;
