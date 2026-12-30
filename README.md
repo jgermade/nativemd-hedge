@@ -73,6 +73,13 @@ The page also takes the ROM of *Sonic 1 Definitive*, for the mod of Sonic's spri
 `web/check.sh` runs both games as WebAssembly in node and compares them with the native build: every bus
 access, the final state and the sound.
 
+### In a launcher
+
+Each release has `hedge.tar.gz`, both games as an engine of [@wasm-gaming/engine-specs](https://github.com/wasm-gaming/engine-specs)
+(`engine/`): the SDK (`hedge.sdk.js`), which knows by the ROM which game it is, and its app (`app/app.js`). The options and
+savestates are kept in the browser's private files (OPFS), in `hedge/<namespace>/`. `packaging/engine.sh VERSION` makes it, after `web/build.sh`;
+`web/engine-test.cjs` tries it in a browser.
+
 ## How it is checked
 
 ```sh
@@ -104,7 +111,7 @@ the console's lag frames are outside the engine's contract.
 - `sonic1/`, `sonic2/`: each game's C (`src/`), scripts, and every routine with how it is checked
   (`ROUTINES.md`). `common/`: the C both share.
 - `nativemd/`: the engine (git submodule).
-- `web/`: the page that plays them in a browser. `packaging/`: the releases' files.
+- `web/`: the page that plays them in a browser. `engine/`: the same for launchers. `packaging/`: the releases' files.
 - `.github/workflows/`: `build.yml`, each commit to main checked and built; `release.yml`, by hand, the next
   version (patch, minor or major): the same, then the GitHub release and the page.
 - `toolchain/`: the assembler the disassemblies need, fetched and built.
