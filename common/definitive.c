@@ -30,7 +30,7 @@ static unsigned be16(const uint8_t *p) { return (unsigned)p[0] << 8 | p[1]; }
  */
 static void eye_fix(const char *who, def_frame *frame)
 {
-    enum { N = 128, O = 64, WHITE = 6, SKIN = 10, OUTLINE = 11 };
+    enum { N = 128, O = 64, WHITE = 6, SKIN = 10, OUTLINE = 11, EAR = 13 };
     static uint8_t v[N][N];
     static uint8_t *at[N][N];                           /* the byte holding the pixel */
     static uint8_t lo[N][N];                            /* its low nibble (odd column) */
@@ -86,7 +86,8 @@ static void eye_fix(const char *who, def_frame *frame)
          * row beside the eye's bottom (skin below, no white above, the eye's white within 4
          * pixels in the same row; walking, the tilted eye's corner over the muzzle too, as the
          * user marked) becomes skin; (2) the lone white pixel in the hair (its 4
-         * sides hair blues, colours 2-5) takes the hair colour most of its sides have. */
+         * sides hair blues, colours 2-5, or 3 of them and the ear's dark edge, 13: above the
+         * eye, standing) takes the hair colour most of its sides have. */
         for (int y = 1; y + 1 < N; y++)
             for (int x = 1; x + 1 < N;) {
                 if (v[y][x] != WHITE) { x++; continue; }
@@ -118,9 +119,14 @@ static void eye_fix(const char *who, def_frame *frame)
                 const uint8_t nb[4] = { v[y - 1][x], v[y + 1][x], v[y][x - 1], v[y][x + 1] };
                 unsigned count[16] = { 0 };
                 bool hair = true;
-                for (int k = 0; k < 4; k++) { if (nb[k] < 2 || nb[k] > 5) hair = false; count[nb[k] & 15]++; }
-                if (!hair) continue;
-                uint8_t best = nb[2];                   /* ties: the left side's */
+                unsigned ear = 0;
+                for (int k = 0; k < 4; k++) {
+                    if (nb[k] == EAR) { ear++; continue; }
+                    if (nb[k] < 2 || nb[k] > 5) hair = false;
+                    count[nb[k] & 15]++;
+                }
+                if (!hair || ear > 1) continue;
+                uint8_t best = nb[2] != EAR ? nb[2] : nb[3];   /* ties: the left side's */
                 for (int k = 0; k < 4; k++) if (count[nb[k]] > count[best]) best = nb[k];
                 uint8_t *byte = at[y][x];
                 *byte = lo[y][x] ? (uint8_t)((*byte & 0xF0) | best) : (uint8_t)((*byte & 0x0F) | best << 4);
