@@ -218,6 +218,20 @@ export class HedgePlay extends EnginePlayBase {
       event.stopImmediatePropagation();
       setTimeout(() => { if (!session.ended) this.focus(); });
     }, { capture: true });
+    // A browser may also leave the focus in the page around: its keys go to the game too. Not the ones
+    // that page takes for itself (a launcher's Esc) nor what is written in a field of it.
+    for (const type of ['keydown', 'keyup']) {
+      window.addEventListener(type, (event) => {
+        if (event.defaultPrevented || session.ended || event.target.closest?.('input, textarea, select, [contenteditable]')) return;
+        const { key, code, keyCode, repeat, ctrlKey, shiftKey, altKey, metaKey } = event;
+        const passed = canvas.dispatchEvent(new view.KeyboardEvent(type, {
+          key, code, keyCode, which: keyCode, repeat, ctrlKey, shiftKey, altKey, metaKey, bubbles: true, cancelable: true,
+        }));
+        if (!passed) event.preventDefault();
+        if (type === 'keyup') this.focus();      // between two keys: none is left held
+      }, { signal });
+    }
+    view.addEventListener('pointerdown', () => this.focus());
 
     const log = [];
     let started = false, fail;

@@ -181,12 +181,28 @@ async function phone(browser, url) {
   console.log('phone: the on-screen pad, right');
 }
 
+/** The browser leaves the focus in the page around: the keys reach the game all the same. */
+async function unfocused(browser, url) {
+  const context = await browser.newContext({ viewport: { width: 1000, height: 560 } });
+  await context.addInitScript(() => { window.focus = () => {}; HTMLElement.prototype.focus = () => {}; });
+  const page = await context.newPage();
+  await page.goto(url);
+  assert.strictEqual(await mount(page, '/sonic1.rom', 'sonic1'), null);
+  await page.waitForTimeout(2500);
+  assert.strictEqual(await page.evaluate(() => document.activeElement === document.body), true);
+  // Esc is the launcher's, once; the arrows and Enter are the game's: up from the first item, Quit.
+  for (const key of ['Escape', 'ArrowUp', 'Enter']) { await page.keyboard.press(key, { delay: 60 }); await page.waitForTimeout(900); }
+  await page.waitForFunction(() => window.calls.includes('exit'), null, { timeout: 5000 });
+  await page.evaluate(() => window.handle.unmount());
+  console.log('without the focus: the keys, right');
+}
+
 (async () => {
   await new Promise((resolve) => server.listen(0, resolve));
   const url = `http://localhost:${server.address().port}/`;
   const browser = await chromium.launch();
   try {
-    const all = await Promise.allSettled([game(browser, 'sonic1', url), game(browser, 'sonic2', url), phone(browser, url)]);
+    const all = await Promise.allSettled([game(browser, 'sonic1', url), game(browser, 'sonic2', url), phone(browser, url), unfocused(browser, url)]);
     for (const { reason } of all) if (reason) console.error(reason);
     if (all.some(({ reason }) => reason)) process.exitCode = 1;
     else console.log('engine: all checks pass');
